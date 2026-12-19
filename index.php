@@ -85,6 +85,7 @@ $label_status = [
 
         <?php if ($_SESSION['role'] === 'admin'): ?>
             <a href="laporan.php" class="card">Laporan Pendapatan</a>
+        <a href="pengguna.php" class="card">Kelola Pengguna</a>
         <?php endif; ?>
     </div>
 
