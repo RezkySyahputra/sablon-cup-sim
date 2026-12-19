@@ -1,5 +1,12 @@
-# Config lokal (opsional, uncomment kalau mau sembunyikan kredensial db)
-# config/koneksi.php
+# Rahasia & konfigurasi lokal
+.env
 
+# Berkas unggahan pengguna (folder dijaga lewat .gitkeep)
+uploads/*
+!uploads/.gitkeep
+
+# Berkas editor / sistem
+.vscode/
+.idea/
+Thumbs.db
 .DS_Store
-*.log
