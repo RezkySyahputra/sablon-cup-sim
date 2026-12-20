@@ -5,7 +5,7 @@ Aplikasi web untuk mencatat pelanggan, produk, pesanan, pembayaran, dan status p
 Tugas Proyek Sistem Informasi Terapan (MK54), Kelas 7A1, Kelompok 3, Universitas Merdeka Malang.
 Dosen pengampu: Dr. Ahmad Rofiqul Muslikh, S.Kom., M.Kom.
 
-## Anggota dan modul
+## Anggota dan modul (Tahap 1, Tugas 7)
 
 | Anggota | NIM | Modul | Halaman dan fitur |
 |---|---|---|---|
@@ -30,7 +30,11 @@ Padanan istilah arsitektur: route = file PHP per halaman, controller = blok PHP 
 3. Buka `http://localhost/phpmyadmin`, lalu buka tab **Import** dan impor file berikut secara berurutan:
    1. `Tugas6_Kelompok3.sql` (membuat database `sablon_db`, tabel, trigger, view, dan data contoh)
    2. `Tugas7_catatan_produksi.sql` (membuat tabel `catatan_produksi`)
-4. Buka `http://localhost/sablon-cup-sim/login.php`.
+   3. `Tugas8_pemasok.sql`, `Tugas8_stok_bahan.sql`, `Tugas8_pengiriman.sql` (tabel Modul Tahap 2)
+   4. `Tugas8_pembayaran.sql` (menambah kolom bukti transfer pada tabel `pembayaran`)
+4. Salin `.env.example` menjadi `.env`, lalu sesuaikan jika password MySQL Anda tidak kosong (lihat bagian Konfigurasi). Jika `.env` tidak ada, aplikasi memakai pengaturan bawaan XAMPP.
+5. Pastikan folder `uploads/` dapat ditulis (bawaan XAMPP sudah bisa) dan ekstensi PHP `fileinfo` aktif (bawaan XAMPP aktif).
+6. Buka `http://localhost/sablon-cup-sim/login.php`.
 
 Catatan: kalau `Tugas6_Kelompok3.sql` diimpor ulang, jalankan dulu `DROP TABLE IF EXISTS catatan_produksi;` di tab SQL, lalu impor `Tugas7_catatan_produksi.sql` lagi sesudahnya.
 
@@ -42,18 +46,70 @@ Catatan: kalau `Tugas6_Kelompok3.sql` diimpor ulang, jalankan dulu `DROP TABLE I
 | kasir1, kasir2 | kasir | password123 |
 | produksi1, produksi2 | produksi | password123 |
 
-Hak akses: admin dapat membuka semua halaman, kasir untuk pelanggan, produk, pesanan, dan pembayaran, produksi untuk status dan catatan produksi.
+Hak akses: admin dapat membuka semua halaman, kasir untuk pelanggan, produk, pesanan, pembayaran, dan pengiriman, produksi untuk status dan catatan produksi serta stok bahan. Halaman pengguna dan pemasok hanya untuk admin.
 
 ## Konfigurasi database
 
-Koneksi ada di `config/koneksi.php` dan memakai pengaturan bawaan XAMPP (host `localhost`, user `root`, tanpa password, database `sablon_db`). Tidak ada kunci rahasia di repositori ini. Jangan meng-commit password database asli.
+Koneksi ada di `config/koneksi.php` dan membaca pengaturan dari berkas `.env` (host, nama database, user, password, batas waktu sesi). Berkas `.env` masuk `.gitignore` dan **tidak pernah di-commit**; yang di-commit hanya contohnya, `.env.example`. Tanpa `.env`, aplikasi memakai pengaturan bawaan XAMPP (host `localhost`, user `root`, tanpa password, database `sablon_db`). Jangan meng-commit password database asli.
 
 ## Alur Git
 
-- `main`: versi stabil
+- `main`: versi stabil (tidak ada commit langsung)
 - `dev`: gabungan pekerjaan semua anggota
-- branch fitur per anggota, digabung ke `dev` lewat pull request
-- Pesan commit memakai awalan `feat:`, `fix:`, atau `docs:`
+- satu branch per fitur atau anggota (contoh: `fitur/auth-session`, `fitur/modul-pemasok`, `fitur/modul-stok-bahan`)
+- semua kode masuk ke `dev` lewat **pull request** yang ditinjau minimal satu anggota lain (komentar atau approve terlihat di PR)
+- pesan commit memakai awalan `feat:`, `fix:`, atau `docs:`; setiap anggota commit dari akun GitHub sendiri
+
+## Modul Tahap 2 (Tugas 8)
+
+Setiap anggota membangun satu modul kedua dengan CRUD penuh, validasi di server, dan query berparameter.
+
+| Anggota | Modul tahap 2 | File | Role yang boleh | Validasi utama |
+|---|---|---|---|---|
+| Dominicus Luis Filipe Saceira | Pemasok | `pemasok.php`, `Tugas8_pemasok.sql` | admin | nama 3-100 karakter dan unik, no. HP `08` + 10-13 angka, email opsional valid, alamat maksimal 255 |
+| Muh Rezky Syahputra | Stok Bahan | `stok_bahan.php`, `api/bahan.php`, `Tugas8_stok_bahan.sql` | admin, produksi | nama 3-100 dan unik, satuan dari daftar, stok dan stok minimal bulat 0-1.000.000 |
+| Imbran Doni Muar | Pembayaran lengkap dan bukti transfer | `pembayaran.php`, `Tugas8_pembayaran.sql` | admin, kasir (hapus: admin) | jumlah 1 sampai sisa tagihan, jenis dp/pelunasan, tanggal tidak di masa depan dan tidak sebelum tanggal pesan, bukti JPG/PNG/PDF maks. 2 MB |
+| Iron Djerwi | Pengiriman dan pengambilan pesanan | `pengiriman.php`, `Tugas8_pengiriman.sql` | admin, kasir | pesanan harus selesai produksi dan belum punya pengiriman, nama penerima 3-100, no. HP, alamat wajib jika dikirim, tanggal rencana maksimal 90 hari ke depan |
+
+### Pekerjaan kelompok
+
+| Fitur | Penanggung jawab | Berkas |
+|---|---|---|
+| Autentikasi: login, logout, password ter-hash (bcrypt), pesan gagal login generik, sesi dengan ID acak, batas waktu sesi, logout menghapus sesi | Luis | `login.php`, `logout.php`, `config/auth.php` |
+| Hak akses berbasis role (admin, kasir, produksi), dicek di server pada setiap permintaan, kode 403 untuk role yang salah | Luis | `config/auth.php` (`wajib_login`, `wajib_role`) |
+| Konfigurasi rahasia lewat `.env` dan `.gitignore` | Luis | `config/koneksi.php`, `.env.example`, `.gitignore` |
+| Unggah berkas: bukti transfer (whitelist ekstensi, cek MIME asli, batas 2 MB, nama acak, folder khusus `uploads/bukti/`, metadata di database) | Imbran | `pembayaran.php` |
+| Endpoint JSON internal `api/bahan.php` yang dipakai halaman Stok Bahan (pencarian dan filter), kode status 200, 400, 401, 403, 404, 405, 422, 500 | Rezky | `api/bahan.php`, `stok_bahan.php` |
+| Formulir dengan validasi server lengkap dan pesan error spesifik | Iron (juga seluruh modul di atas) | `pengiriman.php` |
+| Dokumentasi README tahap 2 | Iron | `README.md` |
+
+### Endpoint JSON
+
+`GET api/bahan.php` (harus login sebagai admin atau produksi)
+
+| Parameter | Fungsi |
+|---|---|
+| `q` | cari nama bahan (maksimal 50 karakter) |
+| `status` | `semua`, `menipis`, atau `aman` |
+| `id` | ambil satu bahan |
+
+| Kode | Arti |
+|---|---|
+| 200 | berhasil |
+| 400 | parameter `id` tidak valid |
+| 401 | belum login atau sesi habis |
+| 403 | role tidak berhak |
+| 404 | bahan tidak ditemukan |
+| 405 | metode selain GET |
+| 422 | parameter `q` atau `status` tidak valid |
+| 500 | kesalahan server (pesan umum, detail hanya di log) |
+
+### Keamanan
+
+- Semua query memakai prepared statement.
+- Password disimpan dengan `password_hash` dan diperiksa dengan `password_verify`; pesan gagal login sama untuk username salah maupun password salah.
+- Berkas unggahan disimpan di `uploads/bukti/` dengan nama acak, folder dilindungi `.htaccess`, dan hanya dapat dilihat lewat `pembayaran.php?bukti=ID` setelah pengecekan role. Isi folder tidak di-commit (`uploads/*` ada di `.gitignore`).
+- Pada halaman yang hanya untuk role tertentu, akses tanpa login dialihkan ke halaman login dan akses dengan role salah ditolak dengan kode 403.
 
 ## Penggunaan AI
 
