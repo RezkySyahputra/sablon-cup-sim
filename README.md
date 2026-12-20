@@ -118,3 +118,47 @@ Bagian kode yang dibantu AI diberi komentar `// [AI] prompt: "..."` di atasnya. 
 ## Pengujian
 
 Pengujian manual (kasus normal dan kasus batas) dicatat di dokumen catatan uji Tugas 7 yang dikumpulkan bersama tugas ini.
+
+## Integrasi Sistem (Tugas 9)
+
+### Putaran integrasi dan integrator
+
+Setiap putaran dipimpin satu integrator. Setelah merge ke `dev`, sistem dijalankan dan alur utama dites sebelum push.
+(Isi kolom Status sesuai kenyataan; jangan ditulis sebelum putarannya benar-benar selesai.)
+
+| Putaran | Isi integrasi | Integrator | Status |
+|---|---|---|---|
+| 1 | Basis data gabungan, koneksi, error handler, transaksi pesanan, laporan dan ekspor | Muh Rezky Syahputra | |
+| 2 | Autentikasi, layout dan menu bersama semua modul | Dominicus Luis Filipe Saceira | |
+| 3 | Modul inti (pesanan, pembayaran, produksi) dan modul pendukung (pemasok, stok bahan, pengiriman) | Iron Djerwi | |
+| 4 | Pengujian README di komputer lain, merge `dev` ke `main`, tag `v0.9` | Imbran Doni Muar (bila aktif) atau anggota lain | |
+
+### Menjalankan sistem dari nol
+
+1. **Prasyarat:** XAMPP (Apache + MySQL/MariaDB, PHP 8.1 atau lebih baru), Git, browser.
+2. **Pasang:** salin proyek ke `C:\xampp\htdocs\sablon-cup-sim` (`git clone` atau unduh ZIP dari GitHub, branch `main`).
+3. **Konfigurasi:** salin `.env.example` menjadi `.env`, sesuaikan `DB_USER` dan `DB_PASS`. File `.env` tidak ikut Git.
+4. **Impor database:** nyalakan Apache dan MySQL di XAMPP, buka `http://localhost/phpmyadmin`, tab **Import**, pilih `database/sablon_db_lengkap.sql`, klik **Go**. Skrip membuat `sablon_db`, semua tabel, dan data contoh. Peringatan: skrip menghapus data lama di `sablon_db`.
+5. **Jalankan:** buka `http://localhost/sablon-cup-sim/`.
+6. **Akun uji** (password semua `password123`):
+
+| Role | Username | Bisa mengakses |
+|---|---|---|
+| admin | `admin` | semua halaman, laporan, pengguna, pemasok |
+| kasir | `kasir1`, `kasir2` | pelanggan, pesanan, pembayaran, pengiriman |
+| produksi | `produksi1`, `produksi2` | status produksi, catatan produksi, stok bahan |
+
+Ganti password akun uji bila dipakai di luar pengembangan.
+
+### Alur utama end-to-end
+
+Kasir login, buat pesanan (pesanan + detail + DP dalam satu transaksi), pesanan muncul di daftar, produksi mengubah status sampai `selesai`, kasir mencatat pengiriman, admin melihat angka di Laporan dan mengekspor CSV.
+
+### Error handling dan log
+
+- Semua error ditangkap `config/error.php`: pengguna melihat pesan ramah, detail teknis ditulis ke `logs/app.log` (folder `logs/` tidak ikut Git).
+- Pembuatan pesanan memakai transaksi (`BEGIN`, `COMMIT`, `ROLLBACK`). Untuk demo kegagalan: isi `UJI_TRANSAKSI=1` di `.env`, buat pesanan baru, lalu cek bahwa tabel `pesanan`, `detail_pesanan`, dan `pembayaran` tidak bertambah dan `logs/app.log` mencatat kegagalannya. Kembalikan ke `0` setelah demo.
+
+### Laporan dan ekspor
+
+`laporan.php` (admin): total pendapatan (`SUM`), jumlah pesanan (`COUNT`), pesanan per status (`GROUP BY`), omzet per produk, dengan filter periode. Tombol **Ekspor CSV** mengunduh isi laporan untuk periode yang sama.
