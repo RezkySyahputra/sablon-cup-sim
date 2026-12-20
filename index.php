@@ -81,6 +81,7 @@ $label_status = [
 
         <?php if (in_array($_SESSION['role'], ['admin', 'produksi'])): ?>
             <a href="produksi.php" class="card">Status Produksi</a>
+    <a href="stok_bahan.php" class="card">Stok Bahan</a>
         <?php endif; ?>
 
         <?php if ($_SESSION['role'] === 'admin'): ?>
