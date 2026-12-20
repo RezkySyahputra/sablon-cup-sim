@@ -77,6 +77,7 @@ $label_status = [
         <?php if (in_array($_SESSION['role'], ['admin', 'kasir'])): ?>
             <a href="pesanan.php" class="card">Pesanan Baru</a>
             <a href="pembayaran.php" class="card">Pembayaran</a>
+    <a href="pengiriman.php" class="card">Pengiriman</a>
         <?php endif; ?>
 
         <?php if (in_array($_SESSION['role'], ['admin', 'produksi'])): ?>
