@@ -1,12 +1,23 @@
 <?php
 // Modul Autentikasi & Konfigurasi - PIC: Dominicus Luis Filipe Saceira (23083000033)
-// [AI] prompt: "Ubah koneksi PDO PHP native agar membaca host, nama database, user, dan password dari file .env (parse_ini_file) dan tidak menampilkan pesan error asli ke pengguna."
+// [AI] prompt: "Ubah koneksi PDO PHP native agar membaca host, nama database, user, dan password dari file .env dan tidak menampilkan pesan error asli ke pengguna."
+// [AI] prompt: "Ganti parse_ini_file dengan pembaca .env sederhana yang mengabaikan komentar # dan ; supaya tidak muncul warning syntax error."
 // Konfigurasi dibaca dari file .env (tidak di-commit). Bila .env tidak ada, dipakai nilai bawaan XAMPP.
+
+require_once __DIR__ . '/error.php'; // Tugas 9: error handler terpusat (log + pesan ramah)
 
 $env = [];
 $fileEnv = __DIR__ . '/../.env';
 if (is_readable($fileEnv)) {
-    $env = parse_ini_file($fileEnv, false, INI_SCANNER_RAW) ?: [];
+    // Pembaca .env sederhana: abaikan baris kosong dan komentar (# atau ;), format KUNCI=nilai
+    foreach (file($fileEnv, FILE_IGNORE_NEW_LINES) as $baris) {
+        $baris = trim($baris);
+        if ($baris === '' || $baris[0] === '#' || $baris[0] === ';' || strpos($baris, '=') === false) {
+            continue;
+        }
+        [$kunci, $nilai] = explode('=', $baris, 2);
+        $env[trim($kunci)] = trim($nilai, " \t\"'");
+    }
 }
 
 $host   = $env['DB_HOST'] ?? 'localhost';
@@ -15,6 +26,10 @@ $user   = $env['DB_USER'] ?? 'root';
 $pass   = $env['DB_PASS'] ?? '';
 
 // Batas tidak aktif (detik) dipakai oleh config/auth.php
+// Hanya untuk demo Tugas 9: bila UJI_TRANSAKSI=1 di .env, pembuatan pesanan sengaja digagalkan
+// di tengah transaksi untuk membuktikan ROLLBACK. Wajib 0 / dihapus di penggunaan nyata.
+define('UJI_TRANSAKSI', ($env['UJI_TRANSAKSI'] ?? '0') === '1');
+
 define('SESSION_TIMEOUT', (int)($env['SESSION_TIMEOUT'] ?? 1800));
 
 try {
