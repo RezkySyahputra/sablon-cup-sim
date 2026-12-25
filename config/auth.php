@@ -3,6 +3,8 @@
 // [AI] prompt: "Buat helper session PHP yang aman: cookie httponly dan samesite, timeout tidak aktif, session_regenerate_id saat login, logout yang menghapus session dan cookie, serta fungsi wajib_login dan wajib_role yang dicek di server dengan kode 403."
 // Panggil require 'config/auth.php' di baris paling atas halaman yang butuh login.
 
+require_once __DIR__ . '/nav.php'; // Tugas 9: menu bersama untuk semua halaman
+
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
         'lifetime' => 0,          // hilang saat browser ditutup
@@ -46,6 +48,7 @@ function wajib_login(): void {
         exit;
     }
     $_SESSION['last_activity'] = time();
+    pasang_nav(); // menu seragam di semua modul (tidak untuk JSON/CSV/berkas)
 }
 
 // Contoh: wajib_role(['admin', 'kasir']) -> hanya admin & kasir yang boleh akses.
