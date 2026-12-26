@@ -124,14 +124,13 @@ Pengujian manual (kasus normal dan kasus batas) dicatat di dokumen catatan uji T
 ### Putaran integrasi dan integrator
 
 Setiap putaran dipimpin satu integrator. Setelah merge ke `dev`, sistem dijalankan dan alur utama dites sebelum push.
-(Isi kolom Status sesuai kenyataan; jangan ditulis sebelum putarannya benar-benar selesai.)
 
 | Putaran | Isi integrasi | Integrator | Status |
 |---|---|---|---|
-| 1 | Basis data gabungan, koneksi, error handler, transaksi pesanan, laporan dan ekspor | Muh Rezky Syahputra | |
-| 2 | Autentikasi, layout dan menu bersama semua modul | Dominicus Luis Filipe Saceira | |
-| 3 | Modul inti (pesanan, pembayaran, produksi) dan modul pendukung (pemasok, stok bahan, pengiriman) | Iron Djerwi | |
-| 4 | Pengujian README di komputer lain, merge `dev` ke `main`, tag `v0.9` | Imbran Doni Muar (bila aktif) atau anggota lain | |
+| 1 | Basis data gabungan, koneksi, error handler, transaksi pesanan, laporan dan ekspor | Muh Rezky Syahputra | Selesai (PR #25) |
+| 2 | Autentikasi, layout dan menu bersama semua modul | Dominicus Luis Filipe Saceira | Selesai (PR #26) |
+| 3 | Uji README dari nol di komputer lain dan perbaikan lokasi `error.php` | Iron Djerwi | Selesai (PR #27) |
+| 4 | Pemasangan modul pembayaran dan unggah bukti transfer. Modul milik Imbran Doni Muar, dipasang menggunakan akun Luis karena akun Imbran berkendala (HP rusak, data hilang) | Dominicus Luis Filipe Saceira | Selesai (PR #28) |
 
 ### Menjalankan sistem dari nol
 
