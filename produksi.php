@@ -1,4 +1,6 @@
 <?php
+// Modul Status Produksi dan Laporan - PIC: Iron Djerwi (23083000011)
+// [AI] prompt: "Buatkan halaman update status produksi pesanan (antre, cetak, finishing, selesai) PHP native dengan PDO dan validasi status di backend"
 require 'config/auth.php';
 wajib_role(['admin', 'produksi']);
 require 'config/koneksi.php';
@@ -31,7 +33,7 @@ $daftar = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 <body>
 <div class="container">
     <h2>Status Produksi</h2>
-    <a href="index.php">&larr; Kembali ke dashboard</a>
+    <a href="index.php">&larr; Kembali ke dashboard</a> | <a href="catatan_produksi.php">Catatan Produksi &rarr;</a>
 
     <?php if (!empty($pesan)): ?><p class="pesan"><?= htmlspecialchars($pesan) ?></p><?php endif; ?>
 
