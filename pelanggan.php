@@ -8,7 +8,16 @@ require 'config/koneksi.php';
 
 $edit = null; // data pelanggan yang sedang diubah (null = form tambah)
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+// [AI] prompt (Tugas 10, BUG-04): "Penghapusan pelanggan memakai tautan GET (?hapus=ID) sehingga bisa dipicu hanya dengan membuka URL (rentan CSRF). Ubah menjadi form method POST dengan tombol Hapus dan konfirmasi, seperti modul pemasok, dan hapus penanganan GET."
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'hapus') {
+    $id_hapus = (int) ($_POST['id_pelanggan'] ?? 0);
+    try {
+        $pdo->prepare("DELETE FROM pelanggan WHERE id_pelanggan = ?")->execute([$id_hapus]);
+        $pesan = "Pelanggan berhasil dihapus.";
+    } catch (PDOException $e) {
+        $pesan = "Pelanggan tidak bisa dihapus karena sudah pernah dipakai di pesanan. Hapus/ubah pesanan terkait terlebih dahulu jika tetap ingin menghapusnya.";
+    }
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) ($_POST['id_pelanggan'] ?? 0);
     $nama = trim($_POST['nama']);
     $no_hp = trim($_POST['no_hp']);
@@ -37,17 +46,6 @@ if ($edit === null && isset($_GET['ubah'])) {
     }
 }
 
-// Hapus pelanggan
-if (isset($_GET['hapus'])) {
-    $id_hapus = (int) $_GET['hapus'];
-    try {
-        $pdo->prepare("DELETE FROM pelanggan WHERE id_pelanggan = ?")->execute([$id_hapus]);
-        $pesan = "Pelanggan berhasil dihapus.";
-    } catch (PDOException $e) {
-        $pesan = "Pelanggan tidak bisa dihapus karena sudah pernah dipakai di pesanan. Hapus/ubah pesanan terkait terlebih dahulu jika tetap ingin menghapusnya.";
-    }
-}
-
 $daftar = $pdo->query("SELECT * FROM pelanggan ORDER BY nama")->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
@@ -68,7 +66,11 @@ $daftar = $pdo->query("SELECT * FROM pelanggan ORDER BY nama")->fetchAll(PDO::FE
             <td><?= htmlspecialchars($d['no_hp']) ?></td>
             <td>
                 <a href="?ubah=<?= $d['id_pelanggan'] ?>">Ubah</a> |
-                <a class="btn-hapus" href="?hapus=<?= $d['id_pelanggan'] ?>" onclick="return confirm('Yakin hapus pelanggan ini?');">Hapus</a>
+                <form method="post" style="display:inline; margin:0;" onsubmit="return confirm('Yakin hapus pelanggan ini?');">
+                    <input type="hidden" name="aksi" value="hapus">
+                    <input type="hidden" name="id_pelanggan" value="<?= (int) $d['id_pelanggan'] ?>">
+                    <button type="submit" class="btn-hapus">Hapus</button>
+                </form>
             </td>
         </tr>
         <?php endforeach; ?>
