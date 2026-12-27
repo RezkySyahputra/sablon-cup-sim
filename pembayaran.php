@@ -67,6 +67,11 @@ function validasi_pembayaran(array $in, int $sisa, string $tgl_pesan, string $ha
         $err[] = 'Jenis pembayaran harus dipilih: dp atau pelunasan.';
     }
 
+    // [AI] prompt (Tugas 10, BUG-02): "Pembayaran jenis pelunasan diterima walau jumlahnya jauh lebih kecil dari sisa tagihan. Tambahkan validasi di server: jenis pelunasan hanya boleh bila jumlah sama dengan sisa tagihan; pembayaran sebagian harus memakai jenis dp. Pesan error jelas."
+    if ($in['jenis'] === 'pelunasan' && ctype_digit($jumlah) && (int) $jumlah >= 1 && (int) $jumlah <= $sisa && (int) $jumlah !== $sisa) {
+        $err[] = 'Pelunasan harus sama dengan sisa tagihan (' . rupiah($sisa) . '). Untuk pembayaran sebagian, pilih jenis DP.';
+    }
+
     $tgl = $in['tgl_bayar'];
     if ($tgl === '') {
         $err[] = 'Tanggal bayar wajib diisi.';
